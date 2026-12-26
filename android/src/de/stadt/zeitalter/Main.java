@@ -13,6 +13,7 @@ public class Main extends Activity {
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
+    randlos();
     File d = new File(getFilesDir(), "spiel"); d.mkdirs();
     up = new Updater(d, QUELLE, builtin());
     w = new WebView(this);
@@ -31,6 +32,7 @@ public class Main extends Activity {
         return !url.startsWith("file:");
       }
       @Override public void onPageFinished(WebView v, String url) {
+        abstand();
         v.evaluateJavascript("window.spielBereit===true", new ValueCallback<String>() {
           @Override public void onReceiveValue(String r) { if ("true".equals(r)) up.started(); }
         });
@@ -38,6 +40,26 @@ public class Main extends Activity {
     });
     setContentView(w);
     play();
+  }
+  /** Zeichnet bis unter die Kamera (ab Android 9). Das Feld fehlt im alten SDK, daher per Reflection. */
+  private void randlos() {
+    if (android.os.Build.VERSION.SDK_INT < 28) return;
+    try {
+      android.view.WindowManager.LayoutParams p = getWindow().getAttributes();
+      p.getClass().getField("layoutInDisplayCutoutMode").setInt(p, 1);
+      getWindow().setAttributes(p);
+    } catch (Exception e) { }
+  }
+  /** Haelt die Leiste oben unter der Kamera, auch wenn die WebView den Abstand nicht selbst meldet. */
+  private void abstand() {
+    if (android.os.Build.VERSION.SDK_INT < 28) return;
+    try {
+      Object i = View.class.getMethod("getRootWindowInsets").invoke(w); if (i == null) return;
+      Object c = i.getClass().getMethod("getDisplayCutout").invoke(i); if (c == null) return;
+      int t = (Integer) c.getClass().getMethod("getSafeInsetTop").invoke(c);
+      int px = Math.round(t / getResources().getDisplayMetrics().density);
+      w.evaluateJavascript("document.documentElement.style.setProperty('--t','max(env(safe-area-inset-top,0px)," + px + "px)')", null);
+    } catch (Exception e) { }
   }
   private int builtin() {
     try {
@@ -64,7 +86,8 @@ public class Main extends Activity {
   }
   @Override public void onWindowFocusChanged(boolean f) {
     super.onWindowFocusChanged(f);
-    if (f) w.setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+    if (f) abstand();
+    if (f) w.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
   }
   @Override public void onBackPressed() {
     w.evaluateJavascript("window.zurueck?window.zurueck():false", new ValueCallback<String>() {
