@@ -462,6 +462,8 @@ function xfer(){const c=btoa(JSON.stringify(pack()));sheet('<h2>Spielstand über
     $('cp').onclick=()=>{let d=null;try{d=JSON.parse(atob(t.value.replace(/\s/g,'')))}catch{}if(!valid(d))return say('Dieser Code ist nicht gültig');close();if(mode)build(0);load(d);const h=B.find(b=>b.k==='hall');if(h)[view.x,view.z]=ctr(h);save(true);say('Spielstand geladen')}}}
 // Android-App: meldet eine fertig geladene neue Version
 window.updateDa=()=>{sheet('<h2>Neue Version</h2><p>Ein Update für dein Spiel ist geladen. Deine Stadt bleibt erhalten.</p><button class="go" id="nu">Jetzt starten</button><button class="alt" data-x>Später</button>');$('nu').onclick=()=>{save(true);location.href='stadt://neustart'}};
+// Nach einem Update einmal kurz Bescheid geben
+function news(had){const v=window.SPIEL_VERSION;if(!v)return;try{const o=localStorage.getItem('stadt-version');localStorage.setItem('stadt-version',v);if(had&&o!==String(v))setTimeout(()=>say(`Update geklappt: Version ${v}`),900)}catch{}}
 window.zurueck=()=>{if(!$('shade').hidden){close();return true}if(mode){build(0);return true}return false};
 /* ---------- Zeitalter ---------- */
 let wave=null;
@@ -507,7 +509,7 @@ function tick(ms){requestAnimationFrame(tick);const dt=Math.min(.1,(ms-lt)/1e3||
   if(needT&&mode)shots();ren.render(sc,cam)}
 /* ---------- Start ---------- */
 addEventListener('resize',size);
-function boot(h){let d=h?.save||null;if(!valid(d))try{d=JSON.parse(localStorage.getItem(LS))}catch{}const t0=valid(d)?d.t:0;S=fresh();size();view.u=Math.min(W,Hh)/(valid(d)&&d.b.length?15:34);ren.setClearColor('#2aa3ad',1);load(valid(d)?d:fresh());const q=B.find(b=>b.k==='hall');if(q)[view.x,view.z]=ctr(q);size();$('load').remove();requestAnimationFrame(tick);window.spielBereit=true;connect(t0);window.claude?.hot?.snapshot?.(()=>({save:JSON.parse(JSON.stringify(pack()))}))}
+function boot(h){let d=h?.save||null;if(!valid(d))try{d=JSON.parse(localStorage.getItem(LS))}catch{}const t0=valid(d)?d.t:0;S=fresh();size();view.u=Math.min(W,Hh)/(valid(d)&&d.b.length?15:34);ren.setClearColor('#2aa3ad',1);load(valid(d)?d:fresh());const q=B.find(b=>b.k==='hall');if(q)[view.x,view.z]=ctr(q);size();$('load').remove();requestAnimationFrame(tick);window.spielBereit=true;news(valid(d));connect(t0);window.claude?.hot?.snapshot?.(()=>({save:JSON.parse(JSON.stringify(pack()))}))}
 const hot=window.claude?.hot;hot?.ready?hot.ready(boot):boot(hot?.data);
 if(location.hash==='#test')window.GT={get S(){return S},get B(){return B},get E(){return E},T,load,refresh,crowd,advance,ready,cost,can,ageCost,econ,view,get ppl(){return ppl},setClock(c){clock=c},chest(){tQ=-1},km,cam};
 }
