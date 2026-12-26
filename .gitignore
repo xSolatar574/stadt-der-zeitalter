@@ -1,0 +1,6 @@
+android/key.jks
+android/out/
+android/assets/
+*.apk
+*.zip
+__pycache__/

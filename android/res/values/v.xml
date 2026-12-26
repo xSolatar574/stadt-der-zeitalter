@@ -1,0 +1,2 @@
+<resources><string name="n">Stadt der Zeitalter</string><color name="bg">#1b8a9a</color>
+<style name="T" parent="@android:style/Theme.Material.Light.NoActionBar"><item name="android:windowBackground">@color/bg</item><item name="android:statusBarColor">@color/bg</item><item name="android:navigationBarColor">@color/bg</item></style></resources>
